@@ -19,7 +19,11 @@ const FLYER_GRAIN_COLORS: [string, string, string, string] = [
  * palette (gold, bronze, champagne on near-black). Sits at z-index -10 under
  * the hero section and pauses motion when prefers-reduced-motion is active.
  */
-export function HeroGrainBackdrop() {
+export function HeroGrainBackdrop({
+  variant = "fixed",
+}: {
+  variant?: "fixed" | "section";
+} = {}) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -41,9 +45,9 @@ export function HeroGrainBackdrop() {
       speed={reducedMotion ? 0 : 0.4}
       aria-hidden="true"
       style={{
-        position: "fixed",
+        position: variant === "section" ? "absolute" : "fixed",
         inset: 0,
-        zIndex: -10,
+        zIndex: variant === "section" ? 0 : -10,
         backgroundColor: "#0a0b0d",
         pointerEvents: "none",
       }}

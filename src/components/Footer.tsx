@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { SOCIAL_ITEMS, SocialIcon } from "@/components/SocialIcons";
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 import { useLenis } from "@/components/ui/SmoothScroll";
 
 const EXPLORE_LINKS = [
+  { label: "Register", href: "/register" },
   { label: "Contestants", href: "#contestants" },
   { label: "Vote", href: "#vote" },
   { label: "Awards", href: "#awards" },
@@ -18,12 +20,24 @@ const LINK_UNDERLINE_CLASS =
 
 export default function Footer() {
   const lenis = useLenis();
+  const router = useRouter();
 
   const handleAnchorClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-      if (!href.startsWith("#")) return;
+      if (!href.startsWith("#")) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        e.preventDefault();
+        router.push(href);
+        return;
+      }
       const target = document.querySelector<HTMLElement>(href);
-      if (!target) return;
+      if (!target) {
+        e.preventDefault();
+        router.push(`/${href}`);
+        return;
+      }
 
       e.preventDefault();
       if (lenis) {
@@ -38,7 +52,7 @@ export default function Footer() {
         });
       }
     },
-    [lenis]
+    [lenis, router]
   );
 
   const handleBackToTop = useCallback(() => {

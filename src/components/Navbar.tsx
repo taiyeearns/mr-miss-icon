@@ -1,9 +1,12 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import gsap from "gsap";
-import { useLenis } from "@/components/ui/SmoothScroll";
 import { SOCIAL_ITEMS, SocialIcon } from "@/components/SocialIcons";
+import { ShinyButton } from "@/components/ui/shiny-button";
+import { useLenis } from "@/components/ui/SmoothScroll";
+import { MENU_STATE_EVENT } from "@/lib/use-registration-flag";
 
 export const NAV_LINKS = [
   { label: "Home", href: "#top" },
@@ -11,6 +14,11 @@ export const NAV_LINKS = [
   { label: "Vote", href: "#vote" },
   { label: "Awards", href: "#awards" },
   { label: "Tickets", href: "#tickets" },
+] as const;
+
+export const MOBILE_NAV_LINKS = [
+  { label: "Register", href: "/register" },
+  ...NAV_LINKS,
 ] as const;
 
 /* Clip paths adapted from supplied Luxora Navbar */
@@ -92,6 +100,8 @@ function isReducedMotion(): boolean {
 }
 
 export default function Navbar({ renderHeader }: NavbarProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>("#top");
   const overlayRef = useRef<HTMLElement | null>(null);
@@ -104,6 +114,7 @@ export default function Navbar({ renderHeader }: NavbarProps) {
   const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const linksRef = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileCtaRef = useRef<HTMLDivElement | null>(null);
   const socialsRef = useRef<(HTMLAnchorElement | null)[]>([]);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const locationRef = useRef<HTMLSpanElement | null>(null);
@@ -114,9 +125,16 @@ export default function Navbar({ renderHeader }: NavbarProps) {
 
   const scrollToTarget = useCallback(
     (href: string) => {
-      if (!href.startsWith("#")) return;
+      if (!href.startsWith("#")) {
+        router.push(href);
+        return;
+      }
+
       const target = document.querySelector<HTMLElement>(href);
-      if (!target) return;
+      if (!target) {
+        router.push(`/${href}`);
+        return;
+      }
 
       if (lenis) {
         lenis.scrollTo(target, { offset: -80, duration: 1.2 });
@@ -127,7 +145,7 @@ export default function Navbar({ renderHeader }: NavbarProps) {
         });
       }
     },
-    [lenis]
+    [lenis, router]
   );
 
   const onCloseMenu = useCallback(() => {
@@ -187,6 +205,7 @@ export default function Navbar({ renderHeader }: NavbarProps) {
   }, [closedFinal]);
 
   const computeActiveSection = useCallback((): string => {
+    if (pathname === "/register") return "/register";
     if (typeof window === "undefined") return "#top";
 
     const doc = document.documentElement;
@@ -198,18 +217,25 @@ export default function Navbar({ renderHeader }: NavbarProps) {
     }
 
     const triggerOffset = 180;
-    let current: string = NAV_LINKS[0].href;
+    const orderedSections = [
+      "#top",
+      "#contestants",
+      "#vote",
+      "#awards",
+      "#tickets",
+    ];
+    let current = "#top";
 
-    for (const link of NAV_LINKS) {
-      const section = document.querySelector<HTMLElement>(link.href);
+    for (const href of orderedSections) {
+      const section = document.querySelector<HTMLElement>(href);
       if (!section) continue;
       if (section.getBoundingClientRect().top <= triggerOffset) {
-        current = link.href;
+        current = href;
       }
     }
 
     return current;
-  }, []);
+  }, [pathname]);
 
   const onOpenMenu = useCallback(() => {
     setActiveHref(computeActiveSection());
@@ -217,8 +243,12 @@ export default function Navbar({ renderHeader }: NavbarProps) {
     setIsOpen(true);
     timelineRef.current?.kill();
 
-    gsap.set(linksRef.current, { y: 30, opacity: 0 });
-    gsap.set(socialsRef.current, { y: 14, opacity: 0 });
+    const linkNodes = linksRef.current.filter(Boolean);
+    const socialNodes = socialsRef.current.filter(Boolean);
+
+    gsap.set(linkNodes, { y: 30, opacity: 0 });
+    gsap.set(mobileCtaRef.current, { y: 18, opacity: 0 });
+    gsap.set(socialNodes, { y: 14, opacity: 0 });
     gsap.set(taglineRef.current, { y: -12, opacity: 0 });
     gsap.set(locationRef.current, { y: 10, opacity: 0 });
     gsap.set(overlayRef.current, { clipPath: closedInitial, autoAlpha: 1 });
@@ -226,8 +256,9 @@ export default function Navbar({ renderHeader }: NavbarProps) {
 
     if (isReducedMotion()) {
       gsap.set(overlayRef.current, { clipPath: openClipPath, autoAlpha: 0 });
-      gsap.set(linksRef.current, { y: 0, opacity: 1 });
-      gsap.set(socialsRef.current, { y: 0, opacity: 1 });
+      gsap.set(linkNodes, { y: 0, opacity: 1 });
+      gsap.set(mobileCtaRef.current, { y: 0, opacity: 1 });
+      gsap.set(socialNodes, { y: 0, opacity: 1 });
       gsap.set(taglineRef.current, { y: 0, opacity: 1 });
       gsap.set(locationRef.current, { y: 0, opacity: 1 });
 
@@ -266,9 +297,9 @@ export default function Navbar({ renderHeader }: NavbarProps) {
     });
 
     timeline.fromTo(
-      linksRef.current,
+      linkNodes,
       { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power2.out", stagger: 0.07 },
+      { y: 0, opacity: 1, duration: 0.8, ease: "power2.out", stagger: 0.06 },
       "-=0.4"
     );
     timeline.fromTo(
@@ -278,7 +309,13 @@ export default function Navbar({ renderHeader }: NavbarProps) {
       "-=0.6"
     );
     timeline.fromTo(
-      socialsRef.current,
+      mobileCtaRef.current,
+      { y: 18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" },
+      "-=0.45"
+    );
+    timeline.fromTo(
+      socialNodes,
       { y: 14, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.06 },
       "-=0.4"
@@ -303,7 +340,7 @@ export default function Navbar({ renderHeader }: NavbarProps) {
   const onNavLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
       e.preventDefault();
-      if (href.startsWith("#")) {
+      if (href.startsWith("#") || href === "/register") {
         setActiveHref(href);
       }
       onCloseMenu();
@@ -321,9 +358,12 @@ export default function Navbar({ renderHeader }: NavbarProps) {
 
   const handleDesktopAnchorClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-      if (!href.startsWith("#")) return;
-      const target = document.querySelector<HTMLElement>(href);
-      if (!target) return;
+      if (
+        !href.startsWith("#") &&
+        (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+      ) {
+        return;
+      }
 
       if (isOpen) {
         onNavLinkClick(e, href);
@@ -336,9 +376,14 @@ export default function Navbar({ renderHeader }: NavbarProps) {
     [isOpen, onNavLinkClick, scrollToTarget]
   );
 
-  /* Lock body scroll and stop Lenis while open */
+  /* Lock body scroll, notify sticky prompt bar, and stop Lenis while open */
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
+    document.body.dataset.mobileMenuOpen = isOpen ? "true" : "false";
+    window.dispatchEvent(
+      new CustomEvent(MENU_STATE_EVENT, { detail: { isOpen } })
+    );
+
     if (lenis) {
       if (isOpen) {
         lenis.stop();
@@ -348,6 +393,7 @@ export default function Navbar({ renderHeader }: NavbarProps) {
     }
     return () => {
       document.body.style.overflow = "";
+      document.body.dataset.mobileMenuOpen = "false";
       lenis?.start();
     };
   }, [isOpen, lenis]);
@@ -415,10 +461,11 @@ export default function Navbar({ renderHeader }: NavbarProps) {
   useEffect(() => {
     if (isOpen) return;
     const update = () => setActiveHref(computeActiveSection());
-    update();
+    const rafId = window.requestAnimationFrame(update);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update, { passive: true });
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
@@ -455,7 +502,7 @@ export default function Navbar({ renderHeader }: NavbarProps) {
       >
         <div
           ref={linksWrapperRef}
-          className="flex min-h-dvh w-full flex-col justify-between gap-6 px-6 pb-8 pt-28 text-white overflow-y-auto"
+          className="flex min-h-dvh w-full flex-col justify-between gap-5 px-6 pb-8 pt-24 text-white overflow-y-auto"
         >
           <p
             ref={taglineRef}
@@ -465,14 +512,14 @@ export default function Navbar({ renderHeader }: NavbarProps) {
             First Edition · University of Benin
           </p>
 
-          <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link, index) => (
+          <div className="flex flex-col gap-0.5">
+            {MOBILE_NAV_LINKS.map((link, index) => (
               <div
                 key={link.href}
                 ref={(el) => {
                   linksRef.current[index] = el;
                 }}
-                className="text-[clamp(2.7rem,11.5vw,4rem)] leading-[1.18]"
+                className="text-[clamp(2.3rem,10vw,3.5rem)] leading-[1.15]"
                 style={{ opacity: 0, transform: "translateY(30px)" }}
               >
                 <NavLinkHover
@@ -486,32 +533,48 @@ export default function Navbar({ renderHeader }: NavbarProps) {
             ))}
           </div>
 
-          <div className="flex items-end justify-between gap-4 pt-4">
-            <div className="flex items-center gap-3">
-              {SOCIAL_ITEMS.map((social, index) => (
-                <a
-                  key={social.platform}
-                  href={social.href}
-                  aria-label={social.label}
-                  ref={(el) => {
-                    socialsRef.current[index] = el;
-                  }}
-                  onClick={(e) => onNavLinkClick(e, social.href)}
-                  className="flex size-10 items-center justify-center rounded-full border border-line-d text-white hover:border-gold hover:text-gold transition-colors"
-                  style={{ opacity: 0, transform: "translateY(14px)" }}
-                  tabIndex={isOpen ? 0 : -1}
-                >
-                  <SocialIcon platform={social.platform} />
-                </a>
-              ))}
-            </div>
-            <span
-              ref={locationRef}
-              className="text-sm text-muted-d text-right"
-              style={{ opacity: 0 }}
+          <div className="space-y-4 pt-2">
+            <div
+              ref={mobileCtaRef}
+              style={{ opacity: 0, transform: "translateY(18px)" }}
             >
-              Benin City, Nigeria
-            </span>
+              <ShinyButton
+                href="/register"
+                tabIndex={isOpen ? 0 : -1}
+                onClick={(e) => onNavLinkClick(e, "/register")}
+                className="w-full min-h-[54px] px-7 py-3 text-[1.15rem]"
+              >
+                Register
+              </ShinyButton>
+            </div>
+
+            <div className="flex items-end justify-between gap-4 pt-1">
+              <div className="flex items-center gap-3">
+                {SOCIAL_ITEMS.map((social, index) => (
+                  <a
+                    key={social.platform}
+                    href={social.href}
+                    aria-label={social.label}
+                    ref={(el) => {
+                      socialsRef.current[index] = el;
+                    }}
+                    onClick={(e) => onNavLinkClick(e, social.href)}
+                    className="flex size-10 items-center justify-center rounded-full border border-line-d text-white hover:border-gold hover:text-gold transition-colors"
+                    style={{ opacity: 0, transform: "translateY(14px)" }}
+                    tabIndex={isOpen ? 0 : -1}
+                  >
+                    <SocialIcon platform={social.platform} />
+                  </a>
+                ))}
+              </div>
+              <span
+                ref={locationRef}
+                className="text-sm text-muted-d text-right"
+                style={{ opacity: 0 }}
+              >
+                Benin City, Nigeria
+              </span>
+            </div>
           </div>
         </div>
       </nav>

@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { HeroGrainBackdrop } from "@/components/GrainHeroSection";
 import Stats from "@/components/Stats";
 import { FillButton } from "@/components/ui/fill-button";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import { useLenis } from "@/components/ui/SmoothScroll";
+import type { PublicStatsData } from "@/lib/data/public-site";
 
-export default function Hero() {
+export default function Hero({ stats }: { stats?: PublicStatsData }) {
   const lenis = useLenis();
+  const router = useRouter();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const photoRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -94,9 +97,9 @@ export default function Hero() {
     };
   }, []);
 
-  const handleVoteClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      const target = document.querySelector<HTMLElement>("#vote");
+  const handleSectionClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, selector: string) => {
+      const target = document.querySelector<HTMLElement>(selector);
       if (!target) return;
 
       e.preventDefault();
@@ -113,6 +116,17 @@ export default function Hero() {
       }
     },
     [lenis]
+  );
+
+  const handleRegisterClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      router.push("/register");
+    },
+    [router]
   );
 
   return (
@@ -162,24 +176,25 @@ export default function Hero() {
             <div className="mt-9 flex flex-wrap items-center gap-3.5">
               <ShinyButton
                 href="#vote"
-                onClick={handleVoteClick}
+                onClick={(e) => handleSectionClick(e, "#vote")}
                 className="min-h-[62px] px-9 py-4 text-[1.25rem]"
               >
                 Vote Now
               </ShinyButton>
               <FillButton
-                href="tel:+2348136820173"
+                href="/register"
                 direction="up"
-                className="min-h-[56px] sm:min-h-[62px] max-w-full border-white/45 bg-black/25 px-6 sm:px-9 py-3.5 sm:py-4 text-[1rem] sm:text-[1.25rem] text-white backdrop-blur-xs hover:border-white"
+                onClick={handleRegisterClick}
+                className="min-h-[56px] sm:min-h-[62px] max-w-full border-white/45 bg-black/25 px-8 sm:px-9 py-3.5 sm:py-4 text-[1.15rem] sm:text-[1.25rem] text-white backdrop-blur-xs hover:border-white"
                 fillClassName="bg-white text-black"
               >
-                Register · 0813 682 0173
+                Register
               </FillButton>
             </div>
           </div>
         </div>
 
-        <Stats />
+        <Stats stats={stats} />
       </div>
     </section>
   );

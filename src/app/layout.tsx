@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import { ToastProvider } from "@/components/ToastContext";
-import SmoothScroll from "@/components/ui/SmoothScroll";
 import "./globals.css";
 
 const delight = localFont({
@@ -60,20 +57,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"
       className={`${delight.variable} ${overusedGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-white text-ink font-sans">
-        <SmoothScroll>
-          <ToastProvider>
-            <Header />
-            {children}
-            <Footer />
-          </ToastProvider>
-        </SmoothScroll>
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

@@ -32,6 +32,16 @@ export default function Tickets() {
           <h2 className="font-display text-[clamp(2.7rem,5.6vw,4.4rem)] leading-[1.1] text-ink mt-3.5">
             Tickets
           </h2>
+          <p className="mt-4 text-[1rem] leading-[1.6] text-ink/70">
+            For VIP table bookings and ticket enquiries, call{" "}
+            <a
+              href="tel:+2348136820173"
+              className="font-semibold text-ink underline decoration-gold/60 underline-offset-4 transition-colors hover:text-gold-deep"
+            >
+              0813 682 0173
+            </a>
+            .
+          </p>
         </Reveal>
 
         <div className="grid grid-cols-1 gap-5 min-[901px]:grid-cols-3">

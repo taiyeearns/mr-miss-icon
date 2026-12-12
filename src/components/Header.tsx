@@ -2,9 +2,14 @@
 
 import Image from "next/image";
 import Navbar, { NAV_LINKS } from "@/components/Navbar";
+import { FillButton } from "@/components/ui/fill-button";
 import { ShinyButton } from "@/components/ui/shiny-button";
 
-export default function Header() {
+export default function Header({
+  votingOpen = false,
+}: {
+  votingOpen?: boolean;
+}) {
   return (
     <Navbar
       renderHeader={({
@@ -17,7 +22,7 @@ export default function Header() {
           id="siteHeader"
           className="fixed top-0 left-0 right-0 z-[70] h-20 bg-black text-white"
         >
-          <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-6">
+          <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-6">
             <a
               href="#top"
               onClick={(e) => onAnchorClick(e, "#top")}
@@ -36,7 +41,7 @@ export default function Header() {
 
             <nav
               aria-label="Main"
-              className="hidden min-[901px]:flex items-center gap-7 min-[1100px]:gap-9 text-[1.25rem] font-semibold"
+              className="hidden min-[901px]:flex items-center gap-5 min-[1140px]:gap-7 text-[1.125rem] min-[1140px]:text-[1.25rem] font-semibold"
             >
               {NAV_LINKS.map((item) => (
                 <a
@@ -50,14 +55,46 @@ export default function Header() {
               ))}
             </nav>
 
-            <div className="hidden min-[901px]:flex items-center">
-              <ShinyButton
-                href="#vote"
-                onClick={(e) => onAnchorClick(e, "#vote")}
-                className="min-h-[50px] whitespace-nowrap px-8 py-3 text-[1.25rem]"
-              >
-                Vote Now
-              </ShinyButton>
+            <div className="hidden min-[901px]:flex items-center gap-3 shrink-0">
+              {!votingOpen ? (
+                <>
+                  <ShinyButton
+                    href="/register"
+                    onClick={(e) => onAnchorClick(e, "/register")}
+                    className="min-h-[48px] whitespace-nowrap px-6 min-[1140px]:px-7 py-2.5 text-[1.1rem] min-[1140px]:text-[1.2rem]"
+                  >
+                    Register
+                  </ShinyButton>
+                  <FillButton
+                    href="#vote"
+                    direction="up"
+                    onClick={(e) => onAnchorClick(e, "#vote")}
+                    className="min-h-[48px] whitespace-nowrap border-white/45 bg-transparent px-6 py-2.5 text-[1.05rem] min-[1140px]:text-[1.15rem] text-white hover:border-white"
+                    fillClassName="bg-white text-black"
+                  >
+                    Vote Now
+                  </FillButton>
+                </>
+              ) : (
+                <>
+                  <FillButton
+                    href="/register"
+                    direction="up"
+                    onClick={(e) => onAnchorClick(e, "/register")}
+                    className="min-h-[48px] whitespace-nowrap border-white/45 bg-transparent px-6 py-2.5 text-[1.05rem] min-[1140px]:text-[1.15rem] text-white hover:border-white"
+                    fillClassName="bg-white text-black"
+                  >
+                    Register
+                  </FillButton>
+                  <ShinyButton
+                    href="#vote"
+                    onClick={(e) => onAnchorClick(e, "#vote")}
+                    className="min-h-[48px] whitespace-nowrap px-6 min-[1140px]:px-7 py-2.5 text-[1.1rem] min-[1140px]:text-[1.2rem]"
+                  >
+                    Vote Now
+                  </ShinyButton>
+                </>
+              )}
             </div>
 
             <button
