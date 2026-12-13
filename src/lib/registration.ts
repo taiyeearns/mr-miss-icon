@@ -44,8 +44,7 @@ export const REGISTRATION_LEVEL_OPTIONS = [
   "300",
   "400",
   "500",
-  "Graduate",
-  "Not a UNIBEN student",
+  "600",
 ] as const;
 
 export const DUPLICATE_REGISTRATION_MESSAGE =
