@@ -12,8 +12,9 @@ export const NAV_LINKS = [
   { label: "Home", href: "#top" },
   { label: "Contestants", href: "#contestants" },
   { label: "Vote", href: "#vote" },
-  { label: "Awards", href: "#awards" },
-  { label: "Tickets", href: "#tickets" },
+  // Temporarily hidden while Awards and Tickets sections are commented out:
+  // { label: "Awards", href: "#awards" },
+  // { label: "Tickets", href: "#tickets" },
 ] as const;
 
 export const MOBILE_NAV_LINKS = [
@@ -221,8 +222,8 @@ export default function Navbar({ renderHeader }: NavbarProps) {
       "#top",
       "#contestants",
       "#vote",
-      "#awards",
-      "#tickets",
+      // "#awards",
+      // "#tickets",
     ];
     let current = "#top";
 

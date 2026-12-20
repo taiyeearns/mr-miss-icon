@@ -1,12 +1,13 @@
-import Awards from "@/components/Awards";
+// Temporarily hidden sections (uncomment imports and JSX blocks below to re-enable):
+// import Awards from "@/components/Awards";
 import Contestants from "@/components/Contestants";
 import Hero from "@/components/Hero";
 import RegistrationPromptBand from "@/components/RegistrationPromptBand";
-import Tickets from "@/components/Tickets";
+// import Tickets from "@/components/Tickets";
 import VotePanel from "@/components/VotePanel";
 import { VotingProvider } from "@/components/VotingContext";
 import {
-  getPublicAwardsData,
+  // getPublicAwardsData,
   getPublicContestantsData,
   getPublicRegistrationMeta,
   getPublicStatsData,
@@ -22,16 +23,17 @@ export default async function Home() {
       pricePerVoteNaira,
       votingComingSoonMessage,
     },
-    awardsData,
+    // awardsData,
     contestantsData,
     statsData,
   ] = await Promise.all([
     getPublicRegistrationMeta(),
-    getPublicAwardsData(),
+    // getPublicAwardsData(),
     getPublicContestantsData(),
     getPublicStatsData(),
   ]);
 
+  /*
   const initialAwardNominees = awardsData.nomineesPublished
     ? awardsData.categories
         .filter((cat) => cat.isPublished)
@@ -44,6 +46,7 @@ export default async function Home() {
           }))
         )
     : [];
+  */
 
   return (
     <main className="min-h-screen text-ink">
@@ -57,11 +60,12 @@ export default async function Home() {
         pricePerVoteNaira={pricePerVoteNaira}
         votingComingSoonMessage={votingComingSoonMessage}
         initialContestants={contestantsData}
-        initialAwardNominees={initialAwardNominees}
+        initialAwardNominees={[]}
       >
         <Contestants />
         <RegistrationPromptBand />
         <VotePanel />
+        {/* Temporarily hidden: The Icon Awards section (12 categories updated in src/lib/award-constants.ts)
         <Awards
           categories={awardsData.categories}
           nomineesPublished={awardsData.nomineesPublished}
@@ -70,9 +74,12 @@ export default async function Home() {
           showVoteCounts={awardsData.showVoteCounts}
           showLeaders={awardsData.showLeaders}
         />
+        */}
       </VotingProvider>
 
+      {/* Temporarily hidden: Tickets section
       <Tickets />
+      */}
     </main>
   );
 }

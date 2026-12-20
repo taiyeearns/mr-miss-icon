@@ -11,8 +11,9 @@ const EXPLORE_LINKS = [
   { label: "Register", href: "/register" },
   { label: "Contestants", href: "#contestants" },
   { label: "Vote", href: "#vote" },
-  { label: "Awards", href: "#awards" },
-  { label: "Tickets", href: "#tickets" },
+  // Temporarily hidden while Awards and Tickets sections are commented out:
+  // { label: "Awards", href: "#awards" },
+  // { label: "Tickets", href: "#tickets" },
 ] as const;
 
 const LINK_UNDERLINE_CLASS =
